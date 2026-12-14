@@ -9,26 +9,6 @@
 </head>
 <body class="min-h-screen">
 
-<<<<<<< HEAD
-<header class="border-b border-slate-200 bg-ink text-white">
-  <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
-    <div>
-      <h1 class="text-lg font-bold leading-tight">BHARTI Admin Panel</h1>
-      <p class="text-xs text-slate-300">Vacancy, Result, Admit Card और अन्य अपडेट मैनेज करें</p>
-    </div>
-    <button id="logout" class="btn-secondary hidden py-2!">Logout</button>
-  </div>
-</header>
-
-<div id="toast" role="status" aria-live="polite"
-     class="pointer-events-none fixed inset-x-0 top-4 z-50 mx-auto hidden w-[min(92vw,34rem)] rounded-lg border px-4 py-3 text-sm font-medium shadow-lg"></div>
-
-<main class="mx-auto max-w-7xl px-4 py-6">
-
-  <!-- Login -->
-  <section id="login" class="mx-auto mt-10 max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-    <h2 class="text-xl font-bold text-ink">Admin Login</h2>
-=======
 <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed inset-x-0 top-4 z-50 mx-auto hidden w-[min(92vw,34rem)] rounded-lg border px-4 py-3 text-sm font-medium shadow-lg"></div>
 
 <!-- Confirm dialog -->
@@ -47,7 +27,6 @@
 <section id="login" class="mx-auto mt-24 max-w-sm px-4">
   <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
     <h1 class="text-xl font-bold text-ink">BHARTI Admin</h1>
->>>>>>> 75de802 (GG)
     <p class="mt-1 text-sm text-slate-500">आगे बढ़ने के लिए admin password डालें।</p>
     <form id="loginForm" class="mt-5 space-y-4">
       <div>
@@ -56,150 +35,6 @@
       </div>
       <button id="loginBtn" type="submit" class="btn-primary w-full">Login</button>
     </form>
-<<<<<<< HEAD
-  </section>
-
-  <!-- App -->
-  <section id="app" class="hidden">
-    <div class="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm" id="tabs" role="tablist" aria-label="Content type">
-      {% for value, label in [('jobs','Vacancies / Jobs'),('results','Results'),('admit-cards','Admit Cards'),('answer-keys','Answer Keys'),('admissions','Admissions'),('scholarships','Scholarships'),('syllabus','Syllabus')] %}
-      <button type="button" role="tab" data-kind="{{ value }}"
-              class="tab rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">{{ label }}</button>
-      {% endfor %}
-    </div>
-
-    <div class="mt-5 grid gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
-
-      <!-- Records list -->
-      <aside class="rounded-xl border border-slate-200 bg-white shadow-sm lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-hidden lg:flex lg:flex-col">
-        <div class="flex items-center justify-between gap-2 border-b border-slate-200 p-4">
-          <h2 class="text-base font-bold text-ink">Records <span id="count" class="ml-1 text-sm font-medium text-slate-500"></span></h2>
-          <button id="newBtn" type="button" class="btn-secondary px-3! py-1.5!">+ New</button>
-        </div>
-        <div class="border-b border-slate-200 p-3">
-          <input id="search" type="search" placeholder="Title या slug खोजें…" class="field-input" aria-label="Search records">
-        </div>
-        <div id="list" class="divide-y divide-slate-100 overflow-y-auto"></div>
-      </aside>
-
-      <!-- Editor -->
-      <form id="editor" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" novalidate>
-        <div class="mb-5 flex items-center justify-between gap-3">
-          <h2 id="formTitle" class="text-lg font-bold text-ink">नई जानकारी जोड़ें</h2>
-          <span id="editBadge" class="hidden rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">Editing</span>
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div class="sm:col-span-2">
-            <label class="field-label" for="f-title">Title *</label>
-            <input id="f-title" name="title" required class="field-input" placeholder="RSSB Junior Engineer Recruitment 2027">
-          </div>
-          <div>
-            <label class="field-label" for="f-slug">Slug (English)</label>
-            <input id="f-slug" name="slug" class="field-input" placeholder="rssb-junior-engineer-2027">
-            <p class="mt-1 text-xs text-slate-500">खाली छोड़ेंगे तो title से बन जाएगा।</p>
-          </div>
-          <div>
-            <label class="field-label" for="f-organization">Organization</label>
-            <input id="f-organization" name="organization" class="field-input">
-          </div>
-          <div>
-            <label class="field-label" for="f-department">Department</label>
-            <input id="f-department" name="department" class="field-input">
-          </div>
-          <div>
-            <label class="field-label" for="f-category">Category slug</label>
-            <input id="f-category" name="category" class="field-input" placeholder="rajasthan-bharti">
-          </div>
-          <div>
-            <label class="field-label" for="f-state">State</label>
-            <input id="f-state" name="state" class="field-input" placeholder="राजस्थान / अखिल भारतीय">
-          </div>
-          <div>
-            <label class="field-label" for="f-scope">Scope</label>
-            <select id="f-scope" name="scope" class="field-input">
-              <option value="state">State</option>
-              <option value="central">Central</option>
-              <option value="all">All India</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label" for="f-qualification">Qualification</label>
-            <input id="f-qualification" name="qualification" class="field-input">
-          </div>
-          <div>
-            <label class="field-label" for="f-vacancies">Vacancies</label>
-            <input id="f-vacancies" name="vacancies" class="field-input" placeholder="1909">
-          </div>
-          <div>
-            <label class="field-label" for="f-status">Status</label>
-            <select id="f-status" name="status" class="field-input">
-              <option value="Active">Active</option>
-              <option value="Upcoming">Upcoming</option>
-              <option value="Closed">Closed</option>
-              <option value="Result Out">Result Out</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label" for="f-applicationStart">Application Start</label>
-            <input id="f-applicationStart" name="applicationStart" type="date" class="field-input">
-          </div>
-          <div>
-            <label class="field-label" for="f-lastDate">Last Date</label>
-            <input id="f-lastDate" name="lastDate" type="date" class="field-input">
-          </div>
-          <div>
-            <label class="field-label" for="f-officialUrl">Official Website URL</label>
-            <input id="f-officialUrl" name="officialUrl" type="url" class="field-input" placeholder="https://...">
-          </div>
-          <div>
-            <label class="field-label" for="f-applyUrl">Apply URL</label>
-            <input id="f-applyUrl" name="applyUrl" type="url" class="field-input" placeholder="https://...">
-          </div>
-          <div class="sm:col-span-2">
-            <label class="field-label" for="f-notificationUrl">Notification URL</label>
-            <input id="f-notificationUrl" name="notificationUrl" type="url" class="field-input" placeholder="https://...">
-          </div>
-          <div class="sm:col-span-2">
-            <label class="field-label" for="f-shortDescription">Short Description</label>
-            <textarea id="f-shortDescription" name="shortDescription" rows="4" class="field-input"></textarea>
-          </div>
-          <div class="sm:col-span-2">
-            <label class="field-label" for="advanced">Advanced JSON (optional)</label>
-            <p class="mb-1 text-xs text-slate-500">content, importantDates, fee, ageLimit, links आदि।</p>
-            <textarea id="advanced" rows="7" spellcheck="false"
-                      class="field-input font-mono text-[13px]"
-                      placeholder='{"content":["विवरण..."],"importantDates":{"notification":"2026-12-14"}}'></textarea>
-          </div>
-        </div>
-
-        <div class="mt-6 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-5">
-          <button id="saveBtn" type="submit" class="btn-primary">Save to GitHub</button>
-          <button id="clearBtn" type="button" class="btn-secondary">Clear</button>
-          <button id="archiveBtn" type="button" class="btn-danger hidden sm:ml-auto">Archive record</button>
-        </div>
-        <p class="mt-3 text-xs text-slate-500">Save करने पर GitHub data JSON में commit होगा। GitHub Actions build के बाद नया detail page और sitemap update होगा।</p>
-      </form>
-    </div>
-  </section>
-</main>
-
-<script>
-const $ = s => document.querySelector(s);
-const KNOWN = ['id','title','slug','organization','department','category','state','scope','qualification','vacancies','status','lastDate','applicationStart','officialUrl','applyUrl','notificationUrl','shortDescription'];
-const FORM_FIELDS = KNOWN.filter(k => k !== 'id');
-const BADGE = {
-  active: 'bg-emerald-100 text-emerald-800',
-  upcoming: 'bg-amber-100 text-amber-800',
-  closed: 'bg-slate-200 text-slate-700',
-  'result out': 'bg-sky-100 text-sky-800'
-};
-
-let kind = 'jobs', records = [], editing = null; // editing = {slug, id}
-let toastTimer;
-
-function esc(s){return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-=======
   </div>
 </section>
 
@@ -320,7 +155,6 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 /* ---------- State / API ---------- */
 const cache = {};          // kind -> records
 let toastTimer, current = null;
->>>>>>> 75de802 (GG)
 
 async function api(path, opts = {}) {
   const r = await fetch(path, {credentials:'include', headers:{'Content-Type':'application/json'}, ...opts});
@@ -329,20 +163,6 @@ async function api(path, opts = {}) {
   if (!r.ok) throw Error(d.error || ('HTTP ' + r.status));
   return d;
 }
-<<<<<<< HEAD
-
-function toast(msg, type = 'info') {
-  const t = $('#toast');
-  t.textContent = msg;
-  t.className = 'pointer-events-none fixed inset-x-0 top-4 z-50 mx-auto w-[min(92vw,34rem)] rounded-lg border px-4 py-3 text-sm font-medium shadow-lg whitespace-pre-wrap ' +
-    (type === 'error' ? 'border-red-200 bg-red-50 text-red-800'
-     : type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-     : 'border-brand-100 bg-brand-50 text-brand-700');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.add('hidden'), type === 'error' ? 7000 : 4500);
-}
-
-=======
 const itemsUrl = (kind, q = '') => '/api/admin/items?type=' + encodeURIComponent(kind) + q;
 
 function toast(msg, type = 'info') {
@@ -351,151 +171,10 @@ function toast(msg, type = 'info') {
     (type === 'error' ? 'border-red-200 bg-red-50 text-red-800' : type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-brand-100 bg-brand-50 text-brand-700');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), type === 'error' ? 7000 : 4500);
 }
->>>>>>> 75de802 (GG)
 function busy(btn, on, label) {
   if (on) { btn.dataset.label = btn.textContent; btn.textContent = label; btn.disabled = true; }
   else { btn.textContent = btn.dataset.label || btn.textContent; btn.disabled = false; }
 }
-<<<<<<< HEAD
-
-function showLogin() {
-  $('#app').classList.add('hidden'); $('#logout').classList.add('hidden'); $('#login').classList.remove('hidden');
-}
-function showApp() {
-  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#logout').classList.remove('hidden');
-  load();
-}
-
-function paintTabs() {
-  document.querySelectorAll('.tab').forEach(b => {
-    const on = b.dataset.kind === kind;
-    b.setAttribute('aria-selected', on);
-    b.classList.toggle('bg-brand-600', on); b.classList.toggle('text-white', on);
-    b.classList.toggle('text-slate-600', !on); b.classList.toggle('hover:bg-slate-100', !on);
-  });
-}
-
-function paintList() {
-  const q = $('#search').value.trim().toLowerCase();
-  const rows = records.map((x, i) => ({x, i})).filter(({x}) =>
-    !q || String(x.title || '').toLowerCase().includes(q) || String(x.slug || '').toLowerCase().includes(q));
-  $('#count').textContent = records.length ? `(${rows.length}/${records.length})` : '';
-  $('#list').innerHTML = rows.map(({x, i}) => {
-    const st = String(x.status || ''), cls = BADGE[st.toLowerCase()] || 'bg-slate-100 text-slate-600';
-    const sel = editing && editing.slug === x.slug;
-    return `<button type="button" data-edit="${i}" class="block w-full px-4 py-3 text-left hover:bg-slate-50 ${sel ? 'bg-brand-50' : ''}">
-      <span class="block text-sm font-semibold text-slate-900">${esc(x.title || 'Untitled')}</span>
-      <span class="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-        <span class="break-all">${esc(x.slug || '')}</span>
-        ${st ? `<span class="rounded-full px-2 py-0.5 font-semibold ${cls}">${esc(st)}</span>` : ''}
-      </span></button>`;
-  }).join('') || `<p class="p-4 text-sm text-slate-500">${records.length ? 'कोई record नहीं मिला।' : 'अभी कोई record नहीं है। + New से पहला record जोड़ें।'}</p>`;
-}
-
-async function load() {
-  paintTabs();
-  $('#list').innerHTML = '<p class="p-4 text-sm text-slate-500">Loading…</p>';
-  try {
-    records = (await api('/api/admin/items?type=' + encodeURIComponent(kind))).items;
-    paintList();
-  } catch (e) { $('#list').innerHTML = ''; toast(e.message, 'error'); }
-}
-
-function clearForm() {
-  editing = null;
-  $('#editor').reset(); $('#advanced').value = '';
-  $('#formTitle').textContent = 'नई जानकारी जोड़ें';
-  $('#archiveBtn').classList.add('hidden'); $('#editBadge').classList.add('hidden');
-  paintList();
-}
-
-function edit(i) {
-  const x = records[i]; if (!x) return;
-  $('#editor').reset();
-  editing = {slug: x.slug || '', id: x.id};
-  FORM_FIELDS.forEach(k => {
-    const el = $(`#editor [name="${k}"]`);
-    if (el && typeof x[k] !== 'object') el.value = x[k] ?? '';
-  });
-  const extra = {};
-  Object.keys(x).forEach(k => { if (!KNOWN.includes(k)) extra[k] = x[k]; });
-  $('#advanced').value = Object.keys(extra).length ? JSON.stringify(extra, null, 2) : '';
-  $('#formTitle').textContent = 'जानकारी Edit करें';
-  $('#archiveBtn').classList.remove('hidden'); $('#editBadge').classList.remove('hidden');
-  paintList();
-  if (window.innerWidth < 1024) $('#editor').scrollIntoView({behavior:'smooth', block:'start'});
-}
-
-/* events */
-$('#loginForm').addEventListener('submit', async e => {
-  e.preventDefault(); const b = $('#loginBtn'); busy(b, true, 'Logging in…');
-  try {
-    await api('/api/auth/login', {method:'POST', body: JSON.stringify({password: $('#password').value})});
-    $('#password').value = ''; showApp();
-  } catch (err) { toast(err.message, 'error'); }
-  finally { busy(b, false); }
-});
-
-$('#logout').addEventListener('click', async () => {
-  try { await api('/api/auth/logout', {method:'POST'}); } catch (e) {}
-  location.reload();
-});
-
-$('#tabs').addEventListener('click', e => {
-  const b = e.target.closest('[data-kind]'); if (!b || b.dataset.kind === kind) return;
-  kind = b.dataset.kind; clearForm(); $('#search').value = ''; load();
-});
-
-$('#list').addEventListener('click', e => {
-  const b = e.target.closest('[data-edit]'); if (b) edit(+b.dataset.edit);
-});
-$('#search').addEventListener('input', paintList);
-$('#newBtn').addEventListener('click', clearForm);
-$('#clearBtn').addEventListener('click', clearForm);
-
-$('#editor').addEventListener('submit', async e => {
-  e.preventDefault();
-  const btn = $('#saveBtn');
-  try {
-    const item = {};
-    new FormData(e.target).forEach((v, k) => { v = String(v).trim(); if (v !== '') item[k] = v; });
-    if (!item.title) { toast('Title जरूरी है', 'error'); $('#f-title').focus(); return; }
-    const raw = $('#advanced').value.trim();
-    if (raw) {
-      let extra;
-      try { extra = JSON.parse(raw); } catch (err) { toast('Advanced JSON गलत है: ' + err.message, 'error'); $('#advanced').focus(); return; }
-      if (!extra || typeof extra !== 'object' || Array.isArray(extra)) { toast('Advanced JSON एक object होना चाहिए { ... }', 'error'); return; }
-      Object.assign(item, extra);
-    }
-    if (editing && editing.id) item.id = editing.id;   // edit करते समय original id बनी रहे
-    busy(btn, true, 'Saving…');
-    const d = await api('/api/admin/items?type=' + encodeURIComponent(kind), {
-      method: editing ? 'PUT' : 'POST',
-      body: JSON.stringify({item, oldSlug: editing ? editing.slug : ''})
-    });
-    toast('Saved! GitHub commit: ' + (d.commit || 'created'), 'ok');
-    clearForm(); load();
-  } catch (err) { toast('Save error: ' + err.message, 'error'); }
-  finally { busy(btn, false); }
-});
-
-$('#archiveBtn').addEventListener('click', async () => {
-  if (!editing || !editing.slug) return;
-  if (!confirm('इस record को archive करना है? Existing URL delete नहीं होगा।')) return;
-  const btn = $('#archiveBtn'); busy(btn, true, 'Archiving…');
-  try {
-    const d = await api('/api/admin/items?type=' + encodeURIComponent(kind) + '&id=' + encodeURIComponent(editing.slug), {method:'DELETE'});
-    toast(d.message, 'ok'); clearForm(); load();
-  } catch (err) { toast(err.message, 'error'); }
-  finally { busy(btn, false); }
-});
-
-(async () => {
-  paintTabs();
-  try { const d = await api('/api/auth/me'); if (d.authenticated) showApp(); } catch (e) {}
-})();
-</script>
-=======
 function confirmDlg({title, body, yes}) {
   return new Promise(res => {
     $('#dlgTitle').textContent = title; $('#dlgBody').textContent = body; $('#dlgYes').textContent = yes;
@@ -742,6 +421,5 @@ $('#logout').addEventListener('click', async () => { try { await api('/api/auth/
 (async () => { try { const d = await api('/api/auth/me'); if (d.authenticated) showApp(); } catch (e) {} })();
 </script>
 {% endraw %}
->>>>>>> 75de802 (GG)
 </body>
 </html>
