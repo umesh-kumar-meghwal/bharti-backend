@@ -1,0 +1,13 @@
+{
+  "name": "bharti-backend-admin",
+  "private": true,
+  "description": "Tailwind CSS build for the BHARTI Flask admin panel",
+  "scripts": {
+    "build:css": "tailwindcss -i ./assets/admin.src.css -o ./static/admin.css --minify",
+    "watch:css": "tailwindcss -i ./assets/admin.src.css -o ./static/admin.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

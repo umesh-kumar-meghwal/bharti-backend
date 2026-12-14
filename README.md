@@ -55,6 +55,24 @@ Insert between them (replace the hostname with your Render service URL):
 
 Commit and push to `main`. The workflow will apply the safe incremental builder patch, build pages, generate the sitemap, and preserve the pre-existing detail HTML files. The frontend API bridge refreshes listing cards; static HTML remains visible if the API is unavailable.
 
+## Admin panel styling (Tailwind CSS)
+The admin UI (`templates/admin.html`) uses Tailwind CSS v4. The compiled stylesheet is committed at `static/admin.css`, so Render needs **no Node build step**.
+
+Only when you change classes/styles in `templates/admin.html` or `assets/admin.src.css`:
+
+```bash
+npm install          # first time only
+npm run build:css    # regenerates static/admin.css
+```
+
+Local run (http, no HTTPS):
+
+```bash
+pip install -r requirements.txt
+COOKIE_SECURE=false SESSION_SECRET=any-long-random-string ADMIN_PASSWORD=test GITHUB_TOKEN=... python app.py
+# open http://localhost:5000/admin
+```
+
 ## Supported public API
 - `GET /api/health`
 - `GET /api/public/jobs`

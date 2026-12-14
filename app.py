@@ -6,10 +6,15 @@ import requests
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SESSION_SECRET', '')
+_cookie_secure = os.environ.get('COOKIE_SECURE', 'true').lower() == 'true'
+_cookie_samesite = os.environ.get('COOKIE_SAMESITE', 'None')
+if not _cookie_secure and _cookie_samesite.lower() == 'none':
+    # Browsers reject SameSite=None cookies that are not Secure (breaks login on http://localhost)
+    _cookie_samesite = 'Lax'
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
-    SESSION_COOKIE_SECURE=os.environ.get('COOKIE_SECURE', 'true').lower() == 'true',
-    SESSION_COOKIE_SAMESITE=os.environ.get('COOKIE_SAMESITE', 'None'),
+    SESSION_COOKIE_SECURE=_cookie_secure,
+    SESSION_COOKIE_SAMESITE=_cookie_samesite,
     PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
     MAX_CONTENT_LENGTH=2 * 1024 * 1024,
 )
@@ -84,6 +89,7 @@ def admin_required(fn):
 
 @app.after_request
 def cors(response):
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
     origin = request.headers.get('Origin', '')
     if origin == FRONTEND_ORIGIN or origin == request.host_url.rstrip('/'):
         response.headers['Access-Control-Allow-Origin'] = origin
@@ -111,7 +117,10 @@ def health():
 
 @app.get('/admin')
 def admin_page():
-    return render_template('admin.html')
+    resp = make_response(render_template('admin.html'))
+    resp.headers['Cache-Control'] = 'no-store'
+    resp.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    return resp
 
 
 @app.get('/api/public/<kind>')
@@ -120,7 +129,8 @@ def public_items(kind):
         return api_error('Unknown content type', 404)
     try:
         items = read_data(kind)
-        items = [x for x in items if x.get('status', '').lower() not in ('closed', 'archived') or kind == 'categories']
+        items = [x for x in items if kind == 'categories' or (
+            isinstance(x, dict) and str(x.get('status') or '').lower() not in ('closed', 'archived'))]
         return jsonify({'ok': True, 'type': kind, 'items': items})
     except Exception as e:
         app.logger.exception('Public data read failed')
