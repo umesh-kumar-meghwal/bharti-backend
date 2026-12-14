@@ -187,6 +187,12 @@ def admin_save():
         items = read_data(kind)
         if request.method == 'DELETE':
             target = request.args.get('id', '')
+            mode = request.args.get('mode', 'archive')
+            if mode == 'permanent':
+                kept = [row for row in items if not (str(row.get('slug')) == target or str(row.get('id')) == target)]
+                if len(kept) == len(items): return api_error('Record not found', 404)
+                commit = write_data(kind, kept, f'BHARTI: delete {kind} {target}')
+                return jsonify({'ok': True, 'message': 'Record permanently deleted from data', 'commit': commit})
             found = False
             for row in items:
                 if str(row.get('slug')) == target or str(row.get('id')) == target:
@@ -200,6 +206,8 @@ def admin_save():
             return api_error('item object and title are required')
         item = dict(item)
         item['slug'] = make_slug(item)
+        if str(item.get('status', '')).lower() != 'closed':
+            item.pop('archived', None)   # restored / re-opened records are no longer archived
         item.setdefault('id', f'{kind[:-1] if kind.endswith("s") else kind}-{item["slug"]}')
         if request.method == 'POST':
             if any(x.get('slug') == item['slug'] for x in items):

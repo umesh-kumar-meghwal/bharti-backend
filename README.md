@@ -92,6 +92,7 @@ COOKIE_SECURE=false SESSION_SECRET=any-long-random-string ADMIN_PASSWORD=test GI
 - `POST /api/admin/items?type=jobs` JSON `{ "item": { "title": "...", "slug": "..." } }`
 - `PUT /api/admin/items?type=jobs` JSON `{ "oldSlug": "old-slug", "item": { ... } }`
 - `DELETE /api/admin/items?type=jobs&id=slug` archives the record as Closed; it does not remove the old URL.
+- `DELETE /api/admin/items?type=jobs&id=slug&mode=permanent` removes the record from `data/jobs.json` for good (an already generated HTML page in the website repo must be removed separately).
 
 Editable types: `jobs`, `results`, `admit-cards`, `answer-keys`, `admissions`, `scholarships`, `syllabus`.
 

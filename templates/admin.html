@@ -9,6 +9,7 @@
 </head>
 <body class="min-h-screen">
 
+<<<<<<< HEAD
 <header class="border-b border-slate-200 bg-ink text-white">
   <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
     <div>
@@ -27,6 +28,26 @@
   <!-- Login -->
   <section id="login" class="mx-auto mt-10 max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
     <h2 class="text-xl font-bold text-ink">Admin Login</h2>
+=======
+<div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed inset-x-0 top-4 z-50 mx-auto hidden w-[min(92vw,34rem)] rounded-lg border px-4 py-3 text-sm font-medium shadow-lg"></div>
+
+<!-- Confirm dialog -->
+<dialog id="dlg" class="m-auto w-[min(92vw,28rem)] rounded-2xl border border-slate-200 p-0 shadow-2xl backdrop:bg-slate-900/50">
+  <div class="p-6">
+    <h3 id="dlgTitle" class="text-lg font-bold text-ink"></h3>
+    <p id="dlgBody" class="mt-2 text-sm leading-relaxed text-slate-600"></p>
+    <div class="mt-6 flex justify-end gap-2">
+      <button id="dlgNo" type="button" class="btn-secondary">रद्द करें</button>
+      <button id="dlgYes" type="button" class="btn-danger"></button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Login -->
+<section id="login" class="mx-auto mt-24 max-w-sm px-4">
+  <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <h1 class="text-xl font-bold text-ink">BHARTI Admin</h1>
+>>>>>>> 75de802 (GG)
     <p class="mt-1 text-sm text-slate-500">आगे बढ़ने के लिए admin password डालें।</p>
     <form id="loginForm" class="mt-5 space-y-4">
       <div>
@@ -35,6 +56,7 @@
       </div>
       <button id="loginBtn" type="submit" class="btn-primary w-full">Login</button>
     </form>
+<<<<<<< HEAD
   </section>
 
   <!-- App -->
@@ -177,6 +199,128 @@ let kind = 'jobs', records = [], editing = null; // editing = {slug, id}
 let toastTimer;
 
 function esc(s){return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+=======
+  </div>
+</section>
+
+<!-- App shell -->
+<div id="app" class="hidden min-h-screen md:flex">
+  <aside class="bg-ink text-white md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:overflow-y-auto">
+    <div class="flex items-center justify-between px-5 py-4 md:block">
+      <div>
+        <div class="text-lg font-bold leading-tight">BHARTI Admin</div>
+        <div class="text-xs text-slate-300">Content manager</div>
+      </div>
+      <button id="logout" type="button" class="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/20 md:mt-4">Logout</button>
+    </div>
+    <nav id="nav" class="flex gap-1 overflow-x-auto px-3 pb-3 md:block md:space-y-1 md:overflow-visible md:pb-6" aria-label="Content types"></nav>
+  </aside>
+
+  <main class="min-w-0 flex-1 p-4 md:p-8">
+    <div id="view" class="mx-auto max-w-5xl"></div>
+  </main>
+</div>
+
+{% raw %}
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Field helpers ---------- */
+const T = (name, label, o = {}) => ({name, label, type:'text', ...o});
+const U = (name, label, o = {}) => ({name, label, type:'url', placeholder:'https://...', ...o});
+const D = (name, label, o = {}) => ({name, label, type:'date', ...o});
+const S = (name, label, options, o = {}) => ({name, label, type:'select', options, ...o});
+const A = (name, label, o = {}) => ({name, label, type:'textarea', wide:true, rows:4, ...o});
+
+const SCOPE = [['state','State'],['central','Central'],['all','All India']];
+const identity = (extra = []) => ({title:'Basic जानकारी', fields:[
+  T('title','Title *',{required:true, wide:true}),
+  T('slug','Slug (English URL)',{slug:true, placeholder:'rssb-junior-engineer-2027', help:'खाली छोड़ेंगे तो title से बन जाएगा।'}),
+  ...extra,
+  T('category','Category slug',{placeholder:'rajasthan-bharti'}),
+  T('state','State',{placeholder:'राजस्थान / अखिल भारतीय'}),
+  S('scope','Scope',SCOPE),
+]});
+
+/* Har content type ka apna alag form */
+const TYPES = {
+  'jobs': {
+    label:'Vacancies / Jobs', singular:'Vacancy', restore:'Active', dateField:'lastDate', dateLabel:'Last date',
+    statuses:['Active','Upcoming','Closed','Result Out'],
+    sections:[
+      identity([T('organization','Organization'), T('department','Department')]),
+      {title:'Vacancy details', fields:[T('qualification','Qualification'), T('vacancies','Total vacancies',{placeholder:'1909'}), S('status','Status',['Active','Upcoming','Closed','Result Out'])]},
+      {title:'Important dates', fields:[D('applicationStart','Application start'), D('lastDate','Last date')]},
+      {title:'Links', fields:[U('officialUrl','Official website'), U('applyUrl','Apply online'), U('notificationUrl','Notification PDF',{wide:true})]},
+      {title:'Description', fields:[A('shortDescription','Short description')]},
+    ]},
+  'results': {
+    label:'Results', singular:'Result', restore:'Result Out', dateField:'resultDate', dateLabel:'Result date',
+    statuses:['Result Out','Upcoming','Closed'],
+    sections:[
+      identity([T('organization','Organization / Board'), T('examName','Exam name')]),
+      {title:'Result details', fields:[S('status','Status',['Result Out','Upcoming','Closed']), D('resultDate','Result date'), T('relatedJob','Related vacancy slug',{placeholder:'rssb-junior-engineer-2027'}), T('cutoff','Cut-off / Marks',{wide:true})]},
+      {title:'Links', fields:[U('resultUrl','Result link'), U('officialUrl','Official website'), U('notificationUrl','Notice / Merit list PDF',{wide:true})]},
+      {title:'Description', fields:[A('shortDescription','Short description')]},
+    ]},
+  'admit-cards': {
+    label:'Admit Cards', singular:'Admit Card', restore:'Active', dateField:'examDate', dateLabel:'Exam date',
+    statuses:['Active','Upcoming','Closed'],
+    sections:[
+      identity([T('organization','Organization / Board'), T('examName','Exam name')]),
+      {title:'Admit card details', fields:[S('status','Status',['Active','Upcoming','Closed']), D('admitCardDate','Admit card release date'), D('examDate','Exam date'), T('examShift','Shift / Time')]},
+      {title:'Links', fields:[U('downloadUrl','Admit card download link'), U('officialUrl','Official website'), U('notificationUrl','Exam notice PDF',{wide:true})]},
+      {title:'Description', fields:[A('shortDescription','Short description')]},
+    ]},
+  'answer-keys': {
+    label:'Answer Keys', singular:'Answer Key', restore:'Active', dateField:'objectionLastDate', dateLabel:'Objection last date',
+    statuses:['Active','Upcoming','Closed'],
+    sections:[
+      identity([T('organization','Organization / Board'), T('examName','Exam name')]),
+      {title:'Answer key details', fields:[S('status','Status',['Active','Upcoming','Closed']), D('examDate','Exam date'), D('answerKeyDate','Answer key release date'), D('objectionLastDate','Objection last date')]},
+      {title:'Links', fields:[U('answerKeyUrl','Answer key link'), U('objectionUrl','Objection link'), U('officialUrl','Official website',{wide:true})]},
+      {title:'Description', fields:[A('shortDescription','Short description')]},
+    ]},
+  'admissions': {
+    label:'Admissions', singular:'Admission', restore:'Active', dateField:'lastDate', dateLabel:'Last date',
+    statuses:['Active','Upcoming','Closed'],
+    sections:[
+      identity([T('organization','University / Institute'), T('course','Course / Program')]),
+      {title:'Admission details', fields:[T('qualification','Eligibility'), T('fee','Application fee'), S('status','Status',['Active','Upcoming','Closed'])]},
+      {title:'Important dates', fields:[D('applicationStart','Application start'), D('lastDate','Last date')]},
+      {title:'Links', fields:[U('officialUrl','Official website'), U('applyUrl','Apply online'), U('notificationUrl','Notification PDF',{wide:true})]},
+      {title:'Description', fields:[A('shortDescription','Short description')]},
+    ]},
+  'scholarships': {
+    label:'Scholarships', singular:'Scholarship', restore:'Active', dateField:'lastDate', dateLabel:'Last date',
+    statuses:['Active','Upcoming','Closed'],
+    sections:[
+      identity([T('organization','Provider / Department')]),
+      {title:'Scholarship details', fields:[T('eligibility','Eligibility'), T('amount','Amount / Benefit'), S('status','Status',['Active','Upcoming','Closed'])]},
+      {title:'Important dates', fields:[D('applicationStart','Application start'), D('lastDate','Last date')]},
+      {title:'Links', fields:[U('officialUrl','Official website'), U('applyUrl','Apply online'), U('notificationUrl','Guidelines PDF',{wide:true})]},
+      {title:'Description', fields:[A('shortDescription','Short description')]},
+    ]},
+  'syllabus': {
+    label:'Syllabus', singular:'Syllabus', restore:'Active', dateField:null, dateLabel:'',
+    statuses:['Active','Closed'],
+    sections:[
+      identity([T('organization','Organization / Board'), T('examName','Exam name')]),
+      {title:'Syllabus details', fields:[S('status','Status',['Active','Closed']), T('examPattern','Exam pattern',{wide:true})]},
+      {title:'Links', fields:[U('syllabusUrl','Syllabus PDF link'), U('officialUrl','Official website')]},
+      {title:'Description', fields:[A('shortDescription','Short description')]},
+    ]},
+};
+const INTERNAL = ['id','archived','content','importantDates'];
+const schemaKeys = t => TYPES[t].sections.flatMap(s => s.fields.map(f => f.name));
+const BADGE = {active:'bg-emerald-100 text-emerald-800', upcoming:'bg-amber-100 text-amber-800', closed:'bg-slate-200 text-slate-700', 'result out':'bg-sky-100 text-sky-800'};
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+/* ---------- State / API ---------- */
+const cache = {};          // kind -> records
+let toastTimer, current = null;
+>>>>>>> 75de802 (GG)
 
 async function api(path, opts = {}) {
   const r = await fetch(path, {credentials:'include', headers:{'Content-Type':'application/json'}, ...opts});
@@ -185,6 +329,7 @@ async function api(path, opts = {}) {
   if (!r.ok) throw Error(d.error || ('HTTP ' + r.status));
   return d;
 }
+<<<<<<< HEAD
 
 function toast(msg, type = 'info') {
   const t = $('#toast');
@@ -197,10 +342,21 @@ function toast(msg, type = 'info') {
   toastTimer = setTimeout(() => t.classList.add('hidden'), type === 'error' ? 7000 : 4500);
 }
 
+=======
+const itemsUrl = (kind, q = '') => '/api/admin/items?type=' + encodeURIComponent(kind) + q;
+
+function toast(msg, type = 'info') {
+  const t = $('#toast'); t.textContent = msg;
+  t.className = 'pointer-events-none fixed inset-x-0 top-4 z-50 mx-auto w-[min(92vw,34rem)] rounded-lg border px-4 py-3 text-sm font-medium shadow-lg whitespace-pre-wrap ' +
+    (type === 'error' ? 'border-red-200 bg-red-50 text-red-800' : type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-brand-100 bg-brand-50 text-brand-700');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), type === 'error' ? 7000 : 4500);
+}
+>>>>>>> 75de802 (GG)
 function busy(btn, on, label) {
   if (on) { btn.dataset.label = btn.textContent; btn.textContent = label; btn.disabled = true; }
   else { btn.textContent = btn.dataset.label || btn.textContent; btn.disabled = false; }
 }
+<<<<<<< HEAD
 
 function showLogin() {
   $('#app').classList.add('hidden'); $('#logout').classList.add('hidden'); $('#login').classList.remove('hidden');
@@ -339,5 +495,253 @@ $('#archiveBtn').addEventListener('click', async () => {
   try { const d = await api('/api/auth/me'); if (d.authenticated) showApp(); } catch (e) {}
 })();
 </script>
+=======
+function confirmDlg({title, body, yes}) {
+  return new Promise(res => {
+    $('#dlgTitle').textContent = title; $('#dlgBody').textContent = body; $('#dlgYes').textContent = yes;
+    const d = $('#dlg'); const done = v => { d.close(); $('#dlgYes').onclick = $('#dlgNo').onclick = null; d.oncancel = null; res(v); };
+    $('#dlgYes').onclick = () => done(true); $('#dlgNo').onclick = () => done(false); d.oncancel = () => done(false);
+    d.showModal();
+  });
+}
+async function records(kind, force) {
+  if (force || !cache[kind]) cache[kind] = (await api(itemsUrl(kind))).items;
+  return cache[kind];
+}
+function slugify(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+function badge(st) { const c = BADGE[String(st || '').toLowerCase()] || 'bg-slate-100 text-slate-600'; return st ? `<span class="rounded-full px-2.5 py-0.5 text-xs font-semibold ${c}">${esc(st)}</span>` : ''; }
+
+/* ---------- Layout ---------- */
+function paintNav() {
+  $('#nav').innerHTML = Object.entries(TYPES).map(([k, t]) => {
+    const on = current && current.kind === k;
+    return `<a href="#/${k}" class="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap ${on ? 'bg-white text-ink' : 'text-slate-200 hover:bg-white/10'}">${esc(t.label)}</a>`;
+  }).join('');
+}
+function showLogin() { $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); }
+function showApp() { $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); route(); }
+
+/* ---------- List screen ---------- */
+async function renderList(kind) {
+  const t = TYPES[kind], v = $('#view');
+  v.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div><h1 class="text-2xl font-bold text-ink">${esc(t.label)}</h1><p id="sub" class="text-sm text-slate-500">Loading…</p></div>
+      <a href="#/${kind}/new" class="btn-primary">+ नया ${esc(t.singular)} जोड़ें</a>
+    </div>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <input id="search" type="search" placeholder="Title या slug खोजें…" class="field-input !w-auto min-w-0 flex-1 sm:max-w-sm" aria-label="Search">
+      <select id="statusFilter" class="field-input !w-auto" aria-label="Status filter">
+        <option value="">सभी status</option>${t.statuses.map(s => `<option>${esc(s)}</option>`).join('')}
+      </select>
+      <button id="reload" type="button" class="btn-secondary">Refresh</button>
+    </div>
+    <div id="rows" class="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"></div>`;
+  const paint = () => {
+    const rs = cache[kind] || [], q = $('#search').value.trim().toLowerCase(), sf = $('#statusFilter').value;
+    const rows = rs.map((x, i) => ({x, i})).filter(({x}) => (!sf || x.status === sf) &&
+      (!q || String(x.title || '').toLowerCase().includes(q) || String(x.slug || '').toLowerCase().includes(q)));
+    $('#sub').textContent = `${rs.length} records` + (rows.length !== rs.length ? ` · ${rows.length} दिख रहे हैं` : '');
+    $('#rows').innerHTML = rows.map(({x}) => {
+      const closed = String(x.status || '').toLowerCase() === 'closed';
+      const dt = t.dateField && x[t.dateField] ? `<span class="text-xs text-slate-500">${esc(t.dateLabel)}: ${esc(x[t.dateField])}</span>` : '';
+      const s = encodeURIComponent(x.slug || '');
+      return `<div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 last:border-0">
+        <div class="min-w-0 flex-1 basis-64">
+          <div class="font-semibold text-slate-900">${esc(x.title || 'Untitled')}</div>
+          <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">${badge(x.status)}<span class="break-all text-xs text-slate-500">${esc(x.slug || '')}</span>${dt}</div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="#/${kind}/edit/${s}" class="btn-secondary px-3! py-1.5!">Edit</a>
+          ${closed ? `<button type="button" data-act="restore" data-slug="${esc(x.slug)}" class="btn-secondary px-3! py-1.5! text-emerald-800!">Restore</button>`
+                   : `<button type="button" data-act="archive" data-slug="${esc(x.slug)}" class="btn-secondary px-3! py-1.5! text-amber-800!">Archive</button>`}
+          <button type="button" data-act="delete" data-slug="${esc(x.slug)}" class="btn-danger px-3! py-1.5!">Delete</button>
+        </div></div>`;
+    }).join('') || `<p class="p-6 text-sm text-slate-500">${rs.length ? 'कोई record नहीं मिला।' : `अभी कोई ${esc(t.singular)} नहीं है। ऊपर "नया जोड़ें" से शुरू करें।`}</p>`;
+  };
+  const load = async force => {
+    try { await records(kind, force); paint(); } catch (e) { $('#sub').textContent = ''; $('#rows').innerHTML = ''; toast(e.message, 'error'); }
+  };
+  $('#search').oninput = paint; $('#statusFilter').onchange = paint; $('#reload').onclick = () => load(true);
+  $('#rows').onclick = async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const slug = b.dataset.slug, act = b.dataset.act, rec = (cache[kind] || []).find(x => x.slug === slug);
+    try {
+      if (act === 'restore') {
+        const item = {...rec, status:t.restore}; delete item.archived;
+        await api(itemsUrl(kind), {method:'PUT', body:JSON.stringify({item, oldSlug:slug})});
+        toast('Restore हो गया', 'ok');
+      } else if (act === 'archive') {
+        if (!await confirmDlg({title:'Archive करें?', body:`"${rec.title}" public list से हट जाएगा, लेकिन उसका URL चालू रहेगा। बाद में Restore कर सकते हैं।`, yes:'Archive'})) return;
+        await api(itemsUrl(kind, '&id=' + encodeURIComponent(slug)), {method:'DELETE'});
+        toast('Archive हो गया', 'ok');
+      } else {
+        if (!await confirmDlg({title:'हमेशा के लिए Delete करें?', body:`"${rec.title}" data से हटा दिया जाएगा और वापस नहीं आएगा। ध्यान दें: website पर पहले से बना detail page अपने आप नहीं हटता — उसे website repo से अलग हटाना होगा।`, yes:'हाँ, Delete करें'})) return;
+        await api(itemsUrl(kind, '&id=' + encodeURIComponent(slug) + '&mode=permanent'), {method:'DELETE'});
+        toast('Delete हो गया', 'ok');
+      }
+      await load(true);
+    } catch (err) { toast(err.message, 'error'); }
+  };
+  if (cache[kind]) paint();
+  await load(!cache[kind]);
+}
+
+/* ---------- Form screen ---------- */
+function fieldHtml(f, val) {
+  const id = 'f-' + f.name, cls = f.wide ? 'sm:col-span-2' : '';
+  const v = val ?? '';
+  let input;
+  if (f.type === 'select') {
+    const opts = f.options.map(o => Array.isArray(o) ? o : [o, o]);
+    if (v && !opts.some(o => o[0] === v)) opts.push([v, v]);
+    input = `<select id="${id}" name="${f.name}" class="field-input">${opts.map(([a, b]) => `<option value="${esc(a)}" ${a === v ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
+  } else if (f.type === 'textarea') {
+    input = `<textarea id="${id}" name="${f.name}" rows="${f.rows || 4}" class="field-input">${esc(v)}</textarea>`;
+  } else {
+    const type = f.type === 'date' && v && !ISO.test(v) ? 'text' : f.type;   // purani non-ISO date ko khone na dein
+    input = `<input id="${id}" name="${f.name}" type="${type}" value="${esc(v)}" ${f.required ? 'required' : ''} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''} class="field-input">`;
+  }
+  return `<div class="${cls}"><label class="field-label" for="${id}">${esc(f.label)}</label>${input}${f.help ? `<p class="mt-1 text-xs text-slate-500">${esc(f.help)}</p>` : ''}</div>`;
+}
+const dateRow = (k = '', v = '') => `<div class="flex gap-2" data-daterow>
+  <input data-dk class="field-input" placeholder="जैसे: notification" value="${esc(k)}" aria-label="Date label">
+  <input data-dv class="field-input" placeholder="2027-01-31" value="${esc(v)}" aria-label="Date value">
+  <button type="button" data-rm class="btn-secondary px-3!" aria-label="Remove">✕</button></div>`;
+
+async function renderForm(kind, slug) {
+  const t = TYPES[kind], v = $('#view'), isEdit = slug !== null;
+  let rec = null;
+  v.innerHTML = '<p class="text-sm text-slate-500">Loading…</p>';
+  try { const rs = await records(kind); if (isEdit) rec = rs.find(x => x.slug === slug); } catch (e) { toast(e.message, 'error'); return; }
+  if (isEdit && !rec) { toast('Record नहीं मिला', 'error'); location.hash = '#/' + kind; return; }
+  const r = rec || {status: t.restore};
+  const keys = schemaKeys(kind);
+  const contentLines = Array.isArray(r.content) && r.content.every(x => typeof x === 'string');
+  const datesObj = r.importantDates && typeof r.importantDates === 'object' && !Array.isArray(r.importantDates) && Object.values(r.importantDates).every(x => typeof x === 'string');
+  const extra = {};
+  Object.keys(r).forEach(k => {
+    if (keys.includes(k) || k === 'id' || k === 'archived') return;
+    if (k === 'content' && contentLines) return;
+    if (k === 'importantDates' && datesObj) return;
+    extra[k] = r[k];
+  });
+
+  v.innerHTML = `
+    <a href="#/${kind}" class="text-sm font-semibold text-brand-600 hover:underline">← ${esc(t.label)} list</a>
+    <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl font-bold text-ink">${isEdit ? esc(t.singular) + ' Edit करें' : 'नया ' + esc(t.singular) + ' जोड़ें'}</h1>
+      ${isEdit ? `<div class="flex gap-2"><button id="archBtn" type="button" class="btn-secondary text-amber-800!">${String(r.status).toLowerCase() === 'closed' ? 'Restore' : 'Archive'}</button><button id="delBtn" type="button" class="btn-danger">Delete</button></div>` : ''}
+    </div>
+    <form id="editor" class="mt-5 space-y-5" novalidate>
+      ${t.sections.map(sec => `<section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="mb-4 text-base font-bold text-ink">${esc(sec.title)}</h2>
+        <div class="grid gap-4 sm:grid-cols-2">${sec.fields.map(f => fieldHtml(f, r[f.name])).join('')}</div></section>`).join('')}
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-base font-bold text-ink">Detail page content</h2>
+        <p class="mb-3 text-xs text-slate-500">हर नई line एक paragraph बनेगी।</p>
+        <textarea id="contentLines" rows="7" class="field-input" ${contentLines || !r.content ? '' : 'disabled'}>${contentLines ? esc(r.content.join('\n')) : ''}</textarea>
+      </section>
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="mb-3 flex items-center justify-between gap-2"><h2 class="text-base font-bold text-ink">Important dates (detail page)</h2><button id="addDate" type="button" class="btn-secondary px-3! py-1.5!">+ Date जोड़ें</button></div>
+        <div id="dates" class="space-y-2">${datesObj ? Object.entries(r.importantDates).map(([k, x]) => dateRow(k, x)).join('') : ''}</div>
+      </section>
+      <details class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" ${Object.keys(extra).length ? 'open' : ''}>
+        <summary class="cursor-pointer text-base font-bold text-ink">Advanced JSON (optional)</summary>
+        <p class="my-2 text-xs text-slate-500">fee, ageLimit, links जैसे extra fields यहाँ रखें। Form में न दिखने वाले पुराने fields यहीं सुरक्षित रहते हैं।</p>
+        <textarea id="advanced" rows="8" spellcheck="false" class="field-input font-mono text-[13px]" placeholder='{"ageLimit":"18-40"}'>${Object.keys(extra).length ? esc(JSON.stringify(extra, null, 2)) : ''}</textarea>
+      </details>
+      <div class="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-2 border-t border-slate-200 bg-slate-100/95 px-4 py-3 backdrop-blur md:mx-0 md:rounded-xl md:border">
+        <button id="saveBtn" type="submit" class="btn-primary">${isEdit ? 'Changes Save करें' : 'Save to GitHub'}</button>
+        <a href="#/${kind}" class="btn-secondary">रद्द करें</a>
+        <span class="text-xs text-slate-500">Save पर GitHub data JSON में commit होगा।</span>
+      </div>
+    </form>`;
+
+  const form = $('#editor');
+  // slug auto-fill (नया record) / URL warning (edit)
+  const slugEl = form.querySelector('[name="slug"]'), titleEl = form.querySelector('[name="title"]');
+  if (!isEdit) { let manual = false; slugEl.addEventListener('input', () => manual = true); titleEl.addEventListener('input', () => { if (!manual) slugEl.value = slugify(titleEl.value); }); }
+  else slugEl.insertAdjacentHTML('afterend', '<p class="mt-1 text-xs text-amber-700">Slug बदलने से page का URL बदल जाएगा।</p>');
+  $('#addDate').onclick = () => $('#dates').insertAdjacentHTML('beforeend', dateRow());
+  $('#dates').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) b.closest('[data-daterow]').remove(); };
+
+  if (isEdit) {
+    $('#archBtn').onclick = async () => {
+      const closed = String(r.status).toLowerCase() === 'closed';
+      try {
+        if (closed) { const item = {...r, status:t.restore}; delete item.archived; await api(itemsUrl(kind), {method:'PUT', body:JSON.stringify({item, oldSlug:slug})}); toast('Restore हो गया', 'ok'); }
+        else {
+          if (!await confirmDlg({title:'Archive करें?', body:'यह public list से हट जाएगा, URL चालू रहेगा।', yes:'Archive'})) return;
+          await api(itemsUrl(kind, '&id=' + encodeURIComponent(slug)), {method:'DELETE'}); toast('Archive हो गया', 'ok');
+        }
+        await records(kind, true); location.hash = '#/' + kind;
+      } catch (err) { toast(err.message, 'error'); }
+    };
+    $('#delBtn').onclick = async () => {
+      if (!await confirmDlg({title:'हमेशा के लिए Delete करें?', body:'यह data से हटा दिया जाएगा और वापस नहीं आएगा। Website पर पहले से बना detail page अलग से हटाना होगा।', yes:'हाँ, Delete करें'})) return;
+      try { await api(itemsUrl(kind, '&id=' + encodeURIComponent(slug) + '&mode=permanent'), {method:'DELETE'}); toast('Delete हो गया', 'ok'); await records(kind, true); location.hash = '#/' + kind; }
+      catch (err) { toast(err.message, 'error'); }
+    };
+  }
+
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const btn = $('#saveBtn');
+    try {
+      const item = {};
+      keys.forEach(k => {
+        const el = form.elements[k]; if (!el) return;
+        let val = el.value.trim(); if (val === '') return;
+        if (typeof r[k] === 'number' && /^-?\d+(\.\d+)?$/.test(val)) val = Number(val);   // पुराना number type बना रहे
+        item[k] = val;
+      });
+      if (!item.title) { toast('Title जरूरी है', 'error'); titleEl.focus(); return; }
+      const lines = $('#contentLines').value.split('\n').map(x => x.trim()).filter(Boolean);
+      if (!$('#contentLines').disabled && lines.length) item.content = lines;
+      if (!contentLines && r.content !== undefined) item.content = r.content;
+      const dates = {};
+      document.querySelectorAll('[data-daterow]').forEach(row => { const k = row.querySelector('[data-dk]').value.trim(), x = row.querySelector('[data-dv]').value.trim(); if (k && x) dates[k] = x; });
+      if (Object.keys(dates).length) item.importantDates = dates;
+      if (!datesObj && r.importantDates !== undefined) item.importantDates = r.importantDates;
+      const raw = $('#advanced').value.trim();
+      if (raw) {
+        let ex; try { ex = JSON.parse(raw); } catch (err) { toast('Advanced JSON गलत है: ' + err.message, 'error'); $('#advanced').closest('details').open = true; $('#advanced').focus(); return; }
+        if (!ex || typeof ex !== 'object' || Array.isArray(ex)) { toast('Advanced JSON एक object होना चाहिए { ... }', 'error'); return; }
+        Object.assign(item, ex);
+      }
+      if (isEdit && r.id) item.id = r.id;   // original id बनी रहे
+      busy(btn, true, 'Saving…');
+      const d = await api(itemsUrl(kind), {method: isEdit ? 'PUT' : 'POST', body: JSON.stringify({item, oldSlug: isEdit ? slug : ''})});
+      toast('Saved! GitHub commit: ' + (d.commit || 'created'), 'ok');
+      await records(kind, true);
+      location.hash = '#/' + kind;
+    } catch (err) { toast('Save error: ' + err.message, 'error'); busy(btn, false); }
+  };
+}
+
+/* ---------- Router ---------- */
+async function route() {
+  if ($('#app').classList.contains('hidden')) return;
+  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const kind = TYPES[parts[0]] ? parts[0] : 'jobs';
+  if (!TYPES[parts[0]]) { location.replace('#/jobs'); return; }
+  current = {kind}; paintNav(); window.scrollTo(0, 0);
+  if (parts[1] === 'new') return renderForm(kind, null);
+  if (parts[1] === 'edit' && parts[2]) return renderForm(kind, decodeURIComponent(parts[2]));
+  return renderList(kind);
+}
+window.addEventListener('hashchange', route);
+
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); const b = $('#loginBtn'); busy(b, true, 'Logging in…');
+  try { await api('/api/auth/login', {method:'POST', body:JSON.stringify({password:$('#password').value})}); $('#password').value = ''; showApp(); }
+  catch (err) { toast(err.message, 'error'); } finally { busy(b, false); }
+});
+$('#logout').addEventListener('click', async () => { try { await api('/api/auth/logout', {method:'POST'}); } catch (e) {} location.reload(); });
+(async () => { try { const d = await api('/api/auth/me'); if (d.authenticated) showApp(); } catch (e) {} })();
+</script>
+{% endraw %}
+>>>>>>> 75de802 (GG)
 </body>
 </html>
